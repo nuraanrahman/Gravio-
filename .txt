@@ -1,0 +1,4 @@
+#to run locally
+
+
+cd frontend; npm run dev

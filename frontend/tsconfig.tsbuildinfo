@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/workspace.tsx","./src/api.ts","./src/main.tsx","./src/types.ts","./src/auth/authcontext.tsx","./src/auth/login.tsx","./src/auth/register.tsx","./src/components/answercard.tsx","./src/components/docupload.tsx","./src/components/groundingbadge.tsx","./src/components/searchbox.tsx","./src/components/sources.tsx"],"version":"5.9.3"}

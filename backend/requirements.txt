@@ -1,0 +1,35 @@
+fastapi[standard]>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.10.0
+pydantic-settings>=2.6.0
+
+# Database
+sqlalchemy[asyncio]>=2.0.36
+asyncpg>=0.30.0
+pgvector>=0.3.6
+
+# Embeddings + reranking + retrieval
+openai>=1.59.0
+cohere>=5.13.0
+flashrank>=0.2.10
+rank-bm25>=0.2.2
+tiktoken>=0.8.0
+langchain-text-splitters>=0.3.0
+pypdf>=5.0.0
+
+# Generation + CRAG graph (Claude Haiku 4.5)
+anthropic>=0.40.0
+langchain-anthropic>=0.3.0
+langchain-core>=0.3.0
+langgraph>=0.2.0
+
+# Optional CRAG web-search fallback
+tavily-python>=0.5.0
+
+# Auth
+python-jose[cryptography]>=3.3.0
+bcrypt>=4.0.0
+python-multipart>=0.0.12
+
+# Observability
+langfuse>=2.53.0

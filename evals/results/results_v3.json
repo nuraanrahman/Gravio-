@@ -1,0 +1,50 @@
+{
+  "date": "2026-06-06T20:40:19.141460",
+  "pipeline_config": {
+    "top_k": 5,
+    "hybrid_candidates": "50",
+    "rerank_model": "cohere-rerank-v3.5 / flashrank-fallback",
+    "embedding_model": "text-embedding-3-large (3072d)",
+    "generation_model": "claude-haiku-4-5",
+    "judge_llm": "gpt-4o-mini",
+    "judge_embeddings": "text-embedding-3-large"
+  },
+  "scores": {
+    "Faithfulness": 0.8032,
+    "Answer Relevancy": 0.6177,
+    "Context Precision": 0.8444,
+    "Context Recall": 0.8333
+  },
+  "gating_metrics": [
+    "Faithfulness",
+    "Answer Relevancy",
+    "Context Precision"
+  ],
+  "targets": {
+    "Faithfulness": 0.85,
+    "Answer Relevancy": 0.85,
+    "Context Precision": 0.85,
+    "Context Recall": 0.7
+  },
+  "scores_after_fix": {
+    "Faithfulness": 0.8442,
+    "Answer Relevancy": 0.6872,
+    "Context Precision": 0.8318,
+    "Context Recall": 0.8333
+  },
+  "fix_applied": {
+    "top_k": 10,
+    "fix": "increased top_k to 10 (answer relevancy)",
+    "restart": false
+  },
+  "out_of_scope_refusal": {
+    "rate": 1.0,
+    "refused": 5,
+    "total": 5
+  },
+  "out_of_scope_refusal_after_fix": {
+    "rate": 1.0,
+    "refused": 5,
+    "total": 5
+  }
+}

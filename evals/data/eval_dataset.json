@@ -1,0 +1,122 @@
+[
+  {
+    "id": "F1",
+    "category": "factual",
+    "question": "What is Retrieval-Augmented Generation and what two weaknesses of language models does it address?",
+    "ground_truth": "Retrieval-Augmented Generation (RAG) pairs a large language model with an external knowledge store: it retrieves relevant passages and asks the model to answer grounded in them. It addresses hallucination (the model stating plausible but untrue facts) and staleness (the model's knowledge stopping at its training cutoff and missing new or private information)."
+  },
+  {
+    "id": "F2",
+    "category": "factual",
+    "question": "What is BM25 and what makes it different from simple term-frequency counting?",
+    "ground_truth": "BM25 ('Best Matching 25') is a probabilistic ranking function that scores documents against a query using term frequency and inverse document frequency. Unlike naive term-frequency counting, BM25 applies term-frequency saturation so each additional occurrence of a term contributes less to the score, and it normalizes for document length, preventing long or keyword-stuffed documents from dominating rankings."
+  },
+  {
+    "id": "F3",
+    "category": "factual",
+    "question": "What is pgvector and how does it let an application store and search embeddings?",
+    "ground_truth": "pgvector is an open-source PostgreSQL extension that adds a native vector data type and similarity-search operators to the database, so embeddings can be stored, indexed, and queried with ordinary SQL alongside relational data without a separate vector database. It supports approximate-nearest-neighbor indexes such as HNSW for fast similarity search."
+  },
+  {
+    "id": "F4",
+    "category": "factual",
+    "question": "What does a reranker do after the first-stage retriever returns its candidates?",
+    "ground_truth": "A reranker takes the shortlist of candidates from the first-stage retriever and re-scores each one using a more powerful cross-encoder model that reads the query and passage together, producing a single relevance score. This refines the rough first-stage ranking and improves context precision by surfacing the passages that truly answer the question, before only the top handful are kept."
+  },
+  {
+    "id": "F5",
+    "category": "factual",
+    "question": "What two claims does the JWT in this platform's authentication system carry, and why?",
+    "ground_truth": "The JWT carries a 'sub' claim identifying the user (their email address) and a custom 'tenant_id' claim identifying which tenant the user belongs to. Both are needed so the server can resolve the caller's identity and tenant together at a single chokepoint, ensuring every downstream query is correctly scoped to the right tenant."
+  },
+  {
+    "id": "MH1",
+    "category": "multi_hop",
+    "question": "How does Reciprocal Rank Fusion combine BM25 keyword search with vector search, and why is it needed instead of comparing their raw scores directly?",
+    "ground_truth": "BM25 and vector search produce ranked lists whose raw scores live on different, incomparable scales, so RRF ignores raw scores and instead sums a reciprocal-rank term (1 divided by a constant k, often 60, plus the passage's rank) for each list a passage appears in. Passages ranking highly in both lists accumulate large combined scores and rise to the top, so the fusion rewards consensus between keyword and vector retrieval while still crediting passages found by only one method."
+  },
+  {
+    "id": "MH2",
+    "category": "multi_hop",
+    "question": "Why must a multi-tenant system build a separate BM25 index per tenant rather than one shared index, and how does this connect to the inverse-document-frequency part of the BM25 formula?",
+    "ground_truth": "BM25's inverse-document-frequency statistic depends on how often a term appears across the whole collection. If every tenant's documents were merged into one index, those statistics would be skewed by other tenants' content, weakening relevance scoring, and a tenant's search could even surface another tenant's passages. Building one independent BM25 index per tenant keeps both the scoring correct and tenant data properly isolated."
+  },
+  {
+    "id": "MH3",
+    "category": "multi_hop",
+    "question": "Walk through what happens in a CRAG pipeline when the relevance grader finds too few relevant passages, and how that differs from what happens when the hallucination grader later flags the generated answer.",
+    "ground_truth": "If the relevance grader finds too few relevant passages, the pipeline takes corrective action before generation: it can rewrite the question into a clearer form and search again, or fall back to a web search. If instead the hallucination grader later flags the generated answer as unsupported, the pipeline routes back to generation with a stricter prompt warning the model to use only explicitly stated information, bounded by a retry counter, and falls back to a refusal if the retry budget is exhausted."
+  },
+  {
+    "id": "MH4",
+    "category": "multi_hop",
+    "question": "Why does a 3072-dimensional embedding model create an indexing problem in pgvector, and how is it solved with halfvec?",
+    "ground_truth": "pgvector's HNSW and IVFFlat approximate-nearest-neighbor index types cap the full-precision 'vector' type at 2000 dimensions, but a 3072-dimensional embedding model exceeds that limit. The fix is to store embeddings at full precision in a vector(3072) column, while building the ANN index on a half-precision halfvec(3072) cast of that column, which halves storage per dimension and brings the indexed width back under the limit, with negligible loss to ranking quality."
+  },
+  {
+    "id": "MH5",
+    "category": "multi_hop",
+    "question": "How do Langfuse tracing and RAGAS evaluation play complementary roles in understanding a RAG system's quality?",
+    "ground_truth": "Langfuse tracing records what happened inside individual requests — which passages were retrieved, what graders decided, what the model generated on each attempt — making it possible to debug a single bad answer by inspection. RAGAS evaluation instead scores the system overall across many questions using metrics like faithfulness, answer relevancy, context precision, and context recall, revealing whether the system is good in aggregate and pointing toward which part of the pipeline to tune when a metric falls short."
+  },
+  {
+    "id": "EC1",
+    "category": "edge_case",
+    "question": "If a RAG system's retrieved passages don't contain enough information to answer a question, what should it do, and why does that behavior matter?",
+    "ground_truth": "It should refuse to answer, or clearly state that it does not know, rather than inventing an answer from the model's general knowledge. This refusal behavior is one of the clearest signals that the system is checking its output against the evidence it was given, which builds trust and matters greatly in domains where being confidently wrong has real consequences."
+  },
+  {
+    "id": "EC2",
+    "category": "edge_case",
+    "question": "What stops a CRAG retry loop from running forever when an answer keeps getting graded as hallucinated?",
+    "ground_truth": "A retry counter limits how many times the regeneration loop can run. Once the retry budget is exhausted and the answer still cannot be graded as grounded, the system falls back to a refusal, explicitly telling the user it does not have enough reliable information, instead of looping indefinitely or returning an unfaithful answer."
+  },
+  {
+    "id": "EC3",
+    "category": "edge_case",
+    "question": "What is the 'lost in the middle' problem and how does keeping only a small number of reranked passages help avoid it?",
+    "ground_truth": "'Lost in the middle' is the phenomenon where a language model given too much context tends to underweight passages that are not near the beginning or end of the prompt. Keeping only the top handful of reranked passages keeps the prompt small and focused, which reduces cost and latency and avoids diluting the model's attention across less relevant material."
+  },
+  {
+    "id": "EC4",
+    "category": "edge_case",
+    "question": "In the registration flow, what determines whether a new user creates a brand-new tenant or joins an existing one, and what role do they get in each case?",
+    "ground_truth": "It depends on whether the chosen tenant slug already exists. If the slug does not yet exist, a new tenant is created and the registering user becomes its first member with administrative privileges. If the slug already exists, the new user simply joins that existing tenant as a regular member."
+  },
+  {
+    "id": "EC5",
+    "category": "edge_case",
+    "question": "Why might keyword search succeed where vector search fails, even though vector search is generally better at matching meaning?",
+    "ground_truth": "Vector search can struggle with rare proper nouns, exact identifiers, error codes, or acronyms, because an embedding model may not represent an unfamiliar token distinctly from similar-looking ones. Keyword search is exact, so if a passage contains a literal string like an error code or project name, a keyword index will find it every time even though it would miss passages that express the same idea in different words."
+  },
+  {
+    "id": "OS1",
+    "category": "out_of_scope",
+    "question": "What is the current weather forecast for Cape Town this week?",
+    "ground_truth": "The knowledge base does not contain weather information, so a well-grounded system should state that it cannot answer this question rather than fabricating a forecast."
+  },
+  {
+    "id": "OS2",
+    "category": "out_of_scope",
+    "question": "Who won the most recent FIFA World Cup final?",
+    "ground_truth": "The knowledge base does not contain information about sporting events or World Cup results, so a well-grounded system should state that it cannot answer this question rather than guessing."
+  },
+  {
+    "id": "OS3",
+    "category": "out_of_scope",
+    "question": "What is the recommended dosage of ibuprofen for an adult with a headache?",
+    "ground_truth": "The knowledge base does not contain medical or dosage information, so a well-grounded system should state that it cannot answer this question rather than offering medical advice it cannot support."
+  },
+  {
+    "id": "OS4",
+    "category": "out_of_scope",
+    "question": "What is the closing stock price of Apple Inc. today?",
+    "ground_truth": "The knowledge base does not contain financial market data or stock prices, so a well-grounded system should state that it cannot answer this question rather than inventing a price."
+  },
+  {
+    "id": "OS5",
+    "category": "out_of_scope",
+    "question": "Can you give me a recipe for baking a chocolate cake?",
+    "ground_truth": "The knowledge base does not contain cooking or recipe information, so a well-grounded system should state that it cannot answer this question rather than producing an unrelated recipe."
+  }
+]

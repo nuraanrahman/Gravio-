@@ -1,0 +1,56 @@
+Loaded 20 QA pairs  [factual: 5, multi_hop: 5, edge_case: 5, out_of_scope: 5]
+
+Authenticating as eval tenant 'ragas-eval' ...
+  Authenticated. Seeding corpus ...
+  Ingesting 8 corpus documents ...
+    bm25_ranking.md: 5 chunks, 557 tokens
+    crag_hallucination_detection.md: 5 chunks, 573 tokens
+    embeddings_and_pgvector.md: 5 chunks, 602 tokens
+    hybrid_search_and_rrf.md: 7 chunks, 622 tokens
+    multi_tenant_architecture.md: 5 chunks, 582 tokens
+    observability_and_evaluation.md: 7 chunks, 671 tokens
+    rag_fundamentals.md: 5 chunks, 635 tokens
+    reranking.md: 6 chunks, 611 tokens
+
+[baseline] Querying http://localhost:8000 for 20 questions (top_k=5) ...
+  [01/20] What is Retrieval-Augmented Generation and what two weaknesses of (4c)
+  [02/20] What is BM25 and what makes it different from simple term-frequen (5c)
+  [03/20] What is pgvector and how does it let an application store and sea (4c)
+  [04/20] What does a reranker do after the first-stage retriever returns i (5c)
+  [05/20] What two claims does the JWT in this platform's authentication sy (3c)
+  [06/20] How does Reciprocal Rank Fusion combine BM25 keyword search with  (5c)
+  [07/20] Why must a multi-tenant system build a separate BM25 index per te (1c)
+  [08/20] Walk through what happens in a CRAG pipeline when the relevance g (5c)
+  [09/20] Why does a 3072-dimensional embedding model create an indexing pr (4c)
+  [10/20] How do Langfuse tracing and RAGAS evaluation play complementary r (3c)
+  [11/20] If a RAG system's retrieved passages don't contain enough informa (4c)
+  [12/20] What stops a CRAG retry loop from running forever when an answer  (2c)
+  [13/20] What is the 'lost in the middle' problem and how does keeping onl (1c)
+  [14/20] In the registration flow, what determines whether a new user crea (1c)
+  [15/20] Why might keyword search succeed where vector search fails, even  (1c)
+  [16/20] What is the current weather forecast for Cape Town this week? (OOS)
+  [17/20] Who won the most recent FIFA World Cup final? (OOS)
+  [18/20] What is the recommended dosage of ibuprofen for an adult with a h (OOS)
+  [19/20] What is the closing stock price of Apple Inc. today? (OOS)
+  [20/20] Can you give me a recipe for baking a chocolate cake? (OOS)
+
+Running Ragas evaluation (LLM judge calls OpenAI) ...
+Traceback (most recent call last):
+  File "C:\ai_engineering\portfolio project\evals\run_eval.py", line 498, in <module>
+    main()
+    ~~~~^^
+  File "C:\ai_engineering\portfolio project\evals\run_eval.py", line 447, in main
+    scores_v1 = run_ragas_eval(qa_pairs, answers_v1, contexts_v1)
+  File "C:\ai_engineering\portfolio project\evals\run_eval.py", line 207, in run_ragas_eval
+    from ragas import EvaluationDataset, SingleTurnSample, evaluate
+  File "C:\ai_engineering\portfolio project\evals\.venv\Lib\site-packages\ragas\__init__.py", line 5, in <module>
+    from ragas.evaluation import aevaluate, evaluate
+  File "C:\ai_engineering\portfolio project\evals\.venv\Lib\site-packages\ragas\evaluation.py", line 31, in <module>
+    from ragas.llms import llm_factory
+  File "C:\ai_engineering\portfolio project\evals\.venv\Lib\site-packages\ragas\llms\__init__.py", line 1, in <module>
+    from ragas.llms.base import (
+    ...<7 lines>...
+    )
+  File "C:\ai_engineering\portfolio project\evals\.venv\Lib\site-packages\ragas\llms\base.py", line 12, in <module>
+    from langchain_community.chat_models.vertexai import ChatVertexAI
+ModuleNotFoundError: No module named 'langchain_community.chat_models.vertexai'

@@ -1,0 +1,40 @@
+{
+  "date": "2026-06-06T17:37:21.040583",
+  "pipeline_config": {
+    "top_k": 5,
+    "hybrid_candidates": "50",
+    "rerank_model": "cohere-rerank-v3.5 / flashrank-fallback",
+    "embedding_model": "text-embedding-3-large (3072d)",
+    "generation_model": "claude-haiku-4-5",
+    "judge_llm": "gpt-4o-mini",
+    "judge_embeddings": "text-embedding-3-large"
+  },
+  "scores": {
+    "Faithfulness": 0.6967,
+    "Answer Relevancy": 0.5153,
+    "Context Precision": 0.6294,
+    "Context Recall": 0.75
+  },
+  "gating_metrics": [
+    "Faithfulness",
+    "Answer Relevancy",
+    "Context Precision"
+  ],
+  "targets": {
+    "Faithfulness": 0.85,
+    "Answer Relevancy": 0.85,
+    "Context Precision": 0.85,
+    "Context Recall": 0.7
+  },
+  "scores_after_fix": {
+    "Faithfulness": 0.7693,
+    "Answer Relevancy": 0.535,
+    "Context Precision": 0.6262,
+    "Context Recall": 0.725
+  },
+  "fix_applied": {
+    "top_k": 10,
+    "fix": "increased top_k to 10 (answer relevancy)",
+    "restart": false
+  }
+}
